@@ -1,0 +1,13 @@
+{
+  "functions": [
+    {
+      "name": "api",
+      "deploy_path": "functions/api"
+    }
+  ],
+  "client": {
+    "name": "client",
+    "deploy_path": "client/dist",
+    "build_command": "npm --prefix client run build"
+  }
+}

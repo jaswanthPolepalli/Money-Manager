@@ -1,0 +1,30 @@
+{
+  "defaults": {
+    "project": 1,
+    "env": 1
+  },
+  "actives": {
+    "project": 1,
+    "env": 1
+  },
+  "projects": [
+    {
+      "idx": 1,
+      "id": "40997000000012090",
+      "name": "Money-Management",
+      "domain": {
+        "id": "50041720275",
+        "name": "money-management-60070830470.development"
+      },
+      "timezone": "Asia/Kolkata",
+      "env": [
+        {
+          "idx": 1,
+          "id": "60070830470",
+          "name": "Development",
+          "type": 3
+        }
+      ]
+    }
+  ]
+}

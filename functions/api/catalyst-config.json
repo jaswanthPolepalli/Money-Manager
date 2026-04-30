@@ -1,0 +1,12 @@
+{
+  "deployment": {
+    "name": "api",
+    "stack": "node20",
+    "memory": 256,
+    "timeout": 30,
+    "type": "AdvancedIO"
+  },
+  "execution": {
+    "main": "index.js"
+  }
+}

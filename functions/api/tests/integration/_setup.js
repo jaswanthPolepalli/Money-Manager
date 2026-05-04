@@ -8,7 +8,20 @@ function buildApp() {
   const db = createMemoryDb();
   const app = createApp({
     db,
-    getUserId: (req) => req.headers['x-user-id'] || null,
+    getUserId: (req) => {
+      const headerToken = req.headers && (req.headers['x-mm-token'] || req.headers['X-MM-Token']);
+      if (headerToken && db.mobileTokens) {
+        const token = String(headerToken).trim();
+        if (token) {
+          const t = db.mobileTokens.getByToken(token);
+          if (t) {
+            try { db.mobileTokens.touch(t.id); } catch (_e) { /* noop */ }
+            return t.user_id;
+          }
+        }
+      }
+      return req.headers['x-user-id'] || null;
+    },
   });
   return { app, db };
 }

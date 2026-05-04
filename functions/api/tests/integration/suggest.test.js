@@ -75,11 +75,11 @@ test('suggest-card ranks by farthest next statement date', async () => {
     assert.ok(days[i - 1] >= days[i], `expected descending, got ${days}`);
   }
 
-  // And every entry's interest_free_days = daysBetween(today, next_statement_date).
+  // And every entry's interest_free_days = daysBetween(today, next_due_date).
   for (const s of r.body.suggestions) {
     assert.equal(
       s.interest_free_days,
-      daysBetween(todayISO, s.next_statement_date),
+      daysBetween(todayISO, s.next_due_date),
     );
   }
 });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
-import { formatINR, formatDate, rupeesToPaise, todayISO } from '../format.js';
+import { formatINR, formatDate, rupeesToPaise, todayISO, cardLabel } from '../format.js';
 
 export default function Suggest() {
   const [amount, setAmount] = useState('');
@@ -52,6 +52,9 @@ export default function Suggest() {
     <div>
       <div className="panel">
         <h2>Find best card for a new purchase</h2>
+        <p className="muted" style={{ marginTop: -4, fontSize: 13 }}>
+          Enter the amount and we’ll pick the card with the longest interest-free period (latest bill date) before it’s due.
+        </p>
         <form className="form-row" onSubmit={go}>
           <label>
             <span>Amount (₹)</span>
@@ -79,34 +82,32 @@ export default function Suggest() {
             <p className="muted">No cards yet. Add one in the Dashboard tab.</p>
           )}
           {result.suggestions.map((s, idx) => (
-            <div key={s.card_id} className="suggestion">
-              <div>
-                <div>
-                  <strong>
-                    #{idx + 1} {s.name}
-                  </strong>{' '}
-                  {s.last4 && <span className="muted">·••• {s.last4}</span>}
-                </div>
-                <div className="muted" style={{ fontSize: 13 }}>
-                  Statement on {formatDate(s.next_statement_date)} (
-                  <strong>{s.interest_free_days} days interest-free</strong>) · Due{' '}
-                  {formatDate(s.next_due_date)}
-                </div>
-                <div style={{ marginTop: 6 }}>
-                  <span className={`badge ${idx === 0 ? 'green' : 'amber'}`}>
-                    {idx === 0 ? 'Best pick' : 'Alternative'}
-                  </span>{' '}
+            <div key={s.card_id} className={`suggestion ${idx === 0 ? 'best' : ''}`}>
+              <div className="info">
+                <div className="title">
+                  {cardLabel(s) || s.name}
+                  <span className={`badge ${idx === 0 ? 'green' : 'indigo'}`}>
+                    {idx === 0 ? 'Best pick' : `#${idx + 1}`}
+                  </span>
                   {s.over_limit && (
-                    <span className="badge red">Exceeds available limit</span>
+                    <span className="badge red">Exceeds limit</span>
                   )}
                 </div>
+                <div className="meta">
+                  Statement {formatDate(s.next_statement_date)} · Due{' '}
+                  {formatDate(s.next_due_date)}
+                </div>
+              </div>
+              <div className="days">
+                <div className="num">{s.interest_free_days}</div>
+                <div className="lbl">days free</div>
               </div>
               <button
                 className="btn small"
                 disabled={logging === s.card_id}
                 onClick={() => logPurchase(s)}
               >
-                {logging === s.card_id ? '…' : 'Log purchase'}
+                {logging === s.card_id ? '…' : 'Log'}
               </button>
             </div>
           ))}

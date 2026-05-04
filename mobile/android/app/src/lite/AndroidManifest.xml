@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Lite-flavor manifest overlay.
+
+    Removes everything SMS-related from the merged manifest so the lite
+    APK has no dangerous-permission requests. This dramatically reduces
+    Play Protect's risk score for first-contact sideloads.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.READ_SMS"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.RECEIVE_SMS"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.POST_NOTIFICATIONS"
+        tools:node="remove" />
+
+    <application>
+        <receiver
+            android:name=".SmsBackgroundReceiver"
+            tools:node="remove" />
+
+        <activity android:name=".MainActivity">
+            <!-- Drop the moneymanager://import deep link; it only exists
+                 to wake the app from an SMS notification, which the lite
+                 build cannot produce. -->
+            <intent-filter tools:node="remove">
+                <data android:scheme="moneymanager" android:host="import" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

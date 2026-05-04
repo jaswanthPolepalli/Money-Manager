@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { formatINR, formatDate, rupeesToPaise, todayISO } from '../format.js';
+import { confirmDialog } from '../components/ConfirmDialog.jsx';
+import { toast } from '../components/Toast.jsx';
+import { formatINR, formatDate, rupeesToPaise, todayISO, cardLabel } from '../format.js';
 
 export default function Payments() {
   const [cards, setCards] = useState([]);
@@ -47,16 +49,37 @@ export default function Payments() {
   }
 
   async function remove(id) {
-    if (!confirm('Delete this payment entry?')) return;
+    const ok = await confirmDialog({
+      title: 'Move payment to trash?',
+      message: 'You can restore it from the Trash tab within 30 days.',
+      confirmLabel: 'Move to trash',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await api.payments.remove(id);
       setRefreshKey((k) => k + 1);
+      toast({
+        message: 'Payment moved to trash.',
+        action: 'Undo',
+        onAction: async () => {
+          try {
+            await api.payments.restore(id);
+            setRefreshKey((k) => k + 1);
+          } catch (e) {
+            alert(e.message);
+          }
+        },
+      });
     } catch (e) {
       alert(e.message);
     }
   }
 
-  const cardName = (id) => cards.find((c) => c.id === String(id))?.name || `Card #${id}`;
+  const cardName = (id) => {
+    const c = cards.find((x) => x.id === String(id));
+    return c ? cardLabel(c) || c.name : `Card #${id}`;
+  };
 
   return (
     <div>
@@ -71,12 +94,20 @@ export default function Payments() {
                 onChange={(e) => setForm({ ...form, card_id: e.target.value })}
               >
                 <option value="">Select…</option>
-                {cards.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                    {c.last4 ? ` (••${c.last4})` : ''}
-                  </option>
-                ))}
+                {cards
+                  .filter(
+                    (c) =>
+                      !(
+                        c.name === 'Cash' &&
+                        (c.last4 == null || c.last4 === '') &&
+                        c.credit_limit_amount == null
+                      ),
+                  )
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {cardLabel(c) || c.name}
+                    </option>
+                  ))}
               </select>
             </label>
             <label>
@@ -117,6 +148,7 @@ export default function Payments() {
         {payments.length === 0 ? (
           <p className="empty">No payments yet.</p>
         ) : (
+          <div className="table-wrap">
           <table>
             <thead>
               <tr>
@@ -143,6 +175,7 @@ export default function Payments() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

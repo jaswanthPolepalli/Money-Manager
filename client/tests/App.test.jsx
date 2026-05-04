@@ -48,6 +48,8 @@ describe('App', () => {
   it('shows dashboard with cards when authenticated', async () => {
     globalThis.fetch = mockFetch([
       [/^GET .*\/me$/, async () => ({ status: 200, body: { authenticated: true, user_id: 'u1' } })],
+      [/^GET .*\/purchases/, async () => ({ status: 200, body: { purchases: [] } })],
+      [/^GET .*\/incomes/, async () => ({ status: 200, body: { incomes: [] } })],
       [
         /^GET .*\/cards$/,
         async () => ({
@@ -58,6 +60,7 @@ describe('App', () => {
                 id: '1',
                 name: 'HDFC',
                 bank: 'HDFC',
+                card_type: 'credit',
                 last4: '1234',
                 pending_amount: 250000,
                 available_limit: 750000,
@@ -78,7 +81,8 @@ describe('App', () => {
       ],
     ]);
     render(<App />);
-    expect(await screen.findByText('HDFC')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('tab', { name: /Cards Overview/i }));
+    expect((await screen.findAllByText(/HDFC/)).length).toBeGreaterThan(0);
     // Pending displayed at the top and on the tile.
     const pendings = await screen.findAllByText(/2,500\.00/);
     expect(pendings.length).toBeGreaterThan(0);
@@ -90,17 +94,22 @@ describe('App', () => {
       [/^GET .*\/me$/, async () => ({ status: 200, body: { authenticated: true, user_id: 'u1' } })],
       [/^GET .*\/cards$/, async () => ({ status: 200, body: { cards: [] } })],
       [/^GET .*\/payments/, async () => ({ status: 200, body: { payments: [] } })],
+      [/^GET .*\/purchases/, async () => ({ status: 200, body: { purchases: [] } })],
+      [/^GET .*\/incomes/, async () => ({ status: 200, body: { incomes: [] } })],
+      [/^GET .*\/drafts/, async () => ({ status: 200, body: { drafts: [] } })],
+      [/^GET .*\/stats/, async () => ({ status: 200, body: { months: [] } })],
     ]);
     render(<App />);
+    fireEvent.click(await screen.findByRole('tab', { name: /Cards Overview/i }));
     expect(await screen.findByText(/Total pending/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('tab', { name: /New Purchase/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Best Card/i }));
     expect(screen.getByText(/Find best card/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /Payments/i }));
     expect(screen.getByText(/Add a payment/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /Reports/i }));
-    expect(screen.getByText(/Payment history/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Spending vs income trend/i)).toBeInTheDocument();
   });
 });

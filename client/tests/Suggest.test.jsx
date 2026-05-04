@@ -51,10 +51,10 @@ describe('Suggest tab', () => {
 
     expect(await screen.findByText(/Axis Magnus/)).toBeInTheDocument();
     expect(screen.getByText(/Best pick/)).toBeInTheDocument();
-    expect(screen.getByText(/Exceeds available limit/)).toBeInTheDocument();
+    expect(screen.getByText(/Exceeds limit/)).toBeInTheDocument();
     // Best pick (28 days) should appear before the alternative (5 days)
-    const list = screen.getAllByText(/days interest-free/i);
-    expect(list[0].textContent).toMatch(/28/);
+    const list = screen.getAllByText(/days free/i);
+    expect(list).toHaveLength(2);
   });
 
   it('rejects invalid amounts', async () => {

@@ -71,6 +71,38 @@ function nextOccurrenceOfDay(targetDay, today = todayIST()) {
 }
 
 /**
+ * Compute the next occurrence of `targetDay` strictly AFTER a given anchor
+ * ISO date, optionally `offsetMonths` months later. Used to compute due-date
+ * relative to a card's statement-date — e.g. statement Apr 20, due May 10
+ * (offset=1, due_day=10 falls in next month and is after the anchor).
+ *
+ * If the resulting candidate is on or before the anchor, advances by one
+ * more month.
+ */
+function nextDueAfterAnchor(targetDay, anchorISO, offsetMonths = 1) {
+  if (!Number.isInteger(targetDay) || targetDay < 1 || targetDay > 31) {
+    throw new RangeError(`targetDay must be 1-31, got ${targetDay}`);
+  }
+  const [ay, am, ad] = anchorISO.split('-').map(Number);
+  let y = ay;
+  let m = am + (Number.isInteger(offsetMonths) ? offsetMonths : 1);
+  while (m > 12) { m -= 12; y += 1; }
+  let dim = daysInMonth(y, m);
+  let d = Math.min(targetDay, dim);
+  // If still on/before anchor, push another month.
+  const anchor = `${ay}-${String(am).padStart(2,'0')}-${String(ad).padStart(2,'0')}`;
+  let candidate = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  if (candidate <= anchor) {
+    m += 1;
+    if (m > 12) { m = 1; y += 1; }
+    dim = daysInMonth(y, m);
+    d = Math.min(targetDay, dim);
+    candidate = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  }
+  return candidate;
+}
+
+/**
  * Days between two ISO dates (b - a). Both must be yyyy-mm-dd.
  */
 function daysBetween(aISO, bISO) {
@@ -100,6 +132,7 @@ module.exports = {
   daysInMonth,
   formatISO,
   nextOccurrenceOfDay,
+  nextDueAfterAnchor,
   daysBetween,
   isValidISODate,
 };

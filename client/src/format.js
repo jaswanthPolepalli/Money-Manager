@@ -51,3 +51,16 @@ export function formatDate(iso) {
     timeZone: 'UTC',
   });
 }
+
+/**
+ * Display label for a card combining bank, name, and last4.
+ * Examples: "HDFC Swiggy 5444", "Swiggy 5444", "Swiggy".
+ */
+export function cardLabel(card) {
+  if (!card) return '';
+  const parts = [];
+  if (card.bank) parts.push(card.bank);
+  if (card.name) parts.push(card.name);
+  if (card.last4) parts.push(card.last4);
+  return parts.join(' ');
+}

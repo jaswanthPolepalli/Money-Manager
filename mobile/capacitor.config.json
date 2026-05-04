@@ -1,0 +1,16 @@
+{
+  "appId": "com.jaswanth.moneymanager",
+  "appName": "Money Manager",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

@@ -127,3 +127,54 @@ test('Deleting card cascades purchases and payments', async () => {
   assert.equal(purchases.body.purchases.length, 0);
   assert.equal(payments.body.payments.length, 0);
 });
+
+test('Card vault: stores plaintext card details and returns them in list', async () => {
+  const { app } = buildApp();
+  const u = (r) => r.set('x-user-id', 'vu');
+
+  const created = await u(
+    request(app).post('/api/cards').send({
+      name: 'Vault Card',
+      bank: 'TestBank',
+      card_type: 'credit',
+      network: 'visa',
+      card_number: '4111111111111234',
+      expiry: '08/2030',
+      cvv: '123',
+    }),
+  );
+  assert.equal(created.status, 201);
+  const card = created.body.card;
+  assert.equal(card.last4, '1234');
+  assert.equal(card.card_number, '4111111111111234');
+  assert.equal(card.expiry, '08/2030');
+  assert.equal(card.cvv, '123');
+
+  const list = await u(request(app).get('/api/cards'));
+  assert.equal(list.body.cards.length, 1);
+  assert.equal(list.body.cards[0].card_number, '4111111111111234');
+
+  // Other users still can't see this card.
+  const peek = await request(app).get('/api/cards').set('x-user-id', 'someone-else');
+  assert.equal(peek.body.cards.length, 0);
+});
+
+test('Card vault: rejects malformed expiry / CVV / PAN', async () => {
+  const { app } = buildApp();
+  const u = (r) => r.set('x-user-id', 'vu2');
+
+  const bad1 = await u(
+    request(app).post('/api/cards').send({ name: 'X', expiry: '13/2030' }),
+  );
+  assert.equal(bad1.status, 400);
+
+  const bad2 = await u(
+    request(app).post('/api/cards').send({ name: 'X', cvv: '12' }),
+  );
+  assert.equal(bad2.status, 400);
+
+  const bad3 = await u(
+    request(app).post('/api/cards').send({ name: 'X', card_number: '123' }),
+  );
+  assert.equal(bad3.status, 400);
+});

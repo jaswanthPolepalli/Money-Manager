@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0f172a" />
     <title>Money Manager</title>
+    <!--
+      Catalyst Web SDK. The CDN script must load before /__catalyst/sdk/init.js
+      (which calls catalyst.initApp). Loaded synchronously in <head> so
+      window.catalyst.auth is available before users click Sign out.
+    -->
+    <script src="https://catalyst.zohostatic.in/sdk/web/v1/catalystWebSDK.js"></script>
+    <script src="/__catalyst/sdk/init.js"></script>
   </head>
   <body>
     <div id="root"></div>

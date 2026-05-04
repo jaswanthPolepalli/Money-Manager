@@ -34,8 +34,42 @@ catalyst deploy
 ## Catalyst Console one-time setup
 
 1. **Authentication** → enable **Google** federated sign-in. Add your domain to allowed origins.
-2. **Data Store** → create three tables (see `docs/SCHEMA.md`).
+2. **Data Store** → create the tables in [docs/SCHEMA.md](docs/SCHEMA.md):
+   `Cards`, `Purchases`, `Payments`, `AuditLogs`, `Incomes`, `ShareTokens`.
 3. **Web Client** → ensure it's pointing at `client/dist`.
+
+## Mobile (Android & iOS)
+
+The web client is a **PWA** — users can install it as a home-screen app today
+without an app-store binary:
+
+- **iOS**: open the site in Safari → Share → *Add to Home Screen*.
+- **Android**: open the site in Chrome → menu → *Install app* / *Add to Home screen*.
+
+Once installed, the app launches full-screen, works offline (read-only), and
+supports push notifications if you wire them up later.
+
+For native binaries (Play Store / App Store), wrap the existing build with
+[Capacitor](https://capacitorjs.com):
+
+```bash
+npm install --save-dev @capacitor/cli @capacitor/core @capacitor/ios @capacitor/android
+npx cap init "Money Manager" com.example.moneymanager --web-dir client/dist
+npm run -w client build
+npx cap add ios && npx cap add android
+npx cap copy
+npx cap open ios     # Xcode
+npx cap open android # Android Studio
+```
+
+The same React build runs unchanged inside Capacitor's WebView.
+
+## Sharing
+
+Generate read-only share links from the **Share** tab. Each link uses a
+random URL-safe token and renders a public Dashboard snapshot at
+`/app/index.html#share=<token>`. Revoke a link any time from the same tab —
+revoked tokens stop resolving server-side.
 
 ## Architecture decisions
 
